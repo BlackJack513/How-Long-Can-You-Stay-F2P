@@ -14,6 +14,17 @@ const ACCENTS = [Color("fda773"),Color("dfecff"),Color("ffcc22"),Color("33f2e7")
 var font := SystemFont.new()
 var heavy := SystemFont.new()
 var clock := 0.0
+var english := false
+
+func loc(zh: String,en: String) -> String:
+	return en if english else zh
+
+func gear_name(t: int) -> String:
+	return Duel.EN_GEAR[t] if english else Duel.GEAR[t][0]
+
+func fit(s: String, x: float, y: float, sz: int, width: float, col:=MILK, centered:=true, edge:=0):
+	var actual := int(minf(sz,sz*width/maxf(1,heavy.get_string_size(s,0,-1,sz).x)))
+	label(s,x,y,actual,col,centered,edge)
 
 func setup_fonts():
 	font.font_names = ["Microsoft YaHei","Noto Sans CJK SC","PingFang SC","SimHei"]
@@ -162,6 +173,9 @@ func weapon(level: int, at: Vector2, angle: float, scale2: Vector2):
 	draw_set_transform(Vector2.ZERO,0)
 
 func cat(p: Vector2, level: int, facing: float, team: Color, anim: Dictionary):
+	if level==Duel.TANK:
+		tank(p,facing,team,anim)
+		return
 	var vip := level>0
 	var fur := Color("ff9b22") if vip else Color("fff6dd")
 	var shade := Color("ce5222") if vip else Color("e3b88e")
@@ -234,4 +248,55 @@ func cat(p: Vector2, level: int, facing: float, team: Color, anim: Dictionary):
 	draw_set_transform(Vector2.ZERO,0)
 	var angle := -0.78 - wind*0.85 + (1.2*swing if swing>0 else 0.)
 	weapon(level,base+Vector2(31,-33).rotated(rot)*flip,angle+rot,flip)
+
+func tank(p: Vector2, facing: float, team: Color, anim: Dictionary):
+	var sc: float = anim.get("scale",1.)
+	var recoil: float = anim.get("swing",0.)
+	draw_set_transform(p,anim.get("rot",0.),Vector2(facing,1)*sc)
+	# Articulated track, armored hull, cupola and a rather pleased driver.
+	oval(Vector2.ZERO,116,17,Color("08071c77"))
+	poly([-110,-44,-96,-65,84,-65,112,-43,93,-6,75,0,-79,0,-98,-10],Color("3a394d"),6)
+	for i in range(-2,3):
+		var hub := Vector2(i*38,-28)
+		draw_circle(hub,21,INK)
+		draw_circle(hub,15,Color("8d90ae"))
+		draw_circle(hub,10,INK)
+		star(hub,8,GOLD,5,.55,clock*anim.get("walk",0.))
+	for i in 12:
+		line(-86+i*15,-8,-92+i*15,1,INK,5)
+	var bob := sin(clock*17)*1.6+recoil*4
+	draw_set_transform(p+Vector2(0,bob*sc),0,Vector2(facing,1)*sc)
+	poly([-125,-64,-96,-95,85,-95,120,-56,98,-42,-110,-42],Color("c56116"),5)
+	poly([-119,-64,-94,-92,81,-92,105,-64],GOLD,3)
+	poly([-108,-82,-72,-82,-86,-57,-122,-57],team,3)
+	for i in 4: line(-61+i*13,-82,-67+i*13,-69,INK,6)
+	poly([20,-89,82,-89,102,-65,10,-65],Color("fff4a3"),3)
+	for x in [-94,-68,-42,-16,10,36,62,88]:
+		draw_circle(Vector2(x,-53),4,INK)
+	draw_circle(Vector2(94,-72),9,MILK)
+	# Crown, ears and tabby head.
+	poly([-72,-113,-77,-166,-47,-149,-22,-149,4,-170,0,-112],Color("ff9a19"),5)
+	oval(Vector2(-37,-132),40,31,Color("ff9f24"),4)
+	oval(Vector2(-29,-121),24,14,MILK)
+	poly([-58,-154,-65,-180,-48,-169,-37,-188,-27,-169,-11,-181,-16,-154],GOLD,4)
+	draw_circle(Vector2(-38,-165),6,RED)
+	for i in [-1,1]:
+		line(-30+i*8,-132,-30+i*24,-139,INK,5)
+		line(-30+i*8,-132,-30+i*21,-130,INK,3)
+	poly([-41,-125,-20,-125,-30,-113],INK)
+	# Telescoping barrel and muzzle brake.
+	var tip := 179.-recoil*35
+	line(12,-99,tip,-99,INK,35)
+	line(12,-99,tip,-99,GOLD,25)
+	line(12,-105,tip,-105,MILK,5)
+	for i in 3: line(tip-42-i*12,-115,tip-42-i*12,-83,INK,5)
+	poly([tip-29,-121,tip+9,-121,tip+15,-77,tip-29,-77],Color("ea7422"),5)
+	oval(Vector2(tip+9,-99),9,22,INK,3)
+	oval(Vector2(tip+10,-99),4,14,RED if anim.get("wind",0.)>0 else Color("48415a"))
+	poly([-90,-105,-65,-119,49,-119,75,-84,-86,-84],GOLD,5)
+	line(-60,-110,32,-110,MILK,4)
+	oval(Vector2(-7,-88),25,24,INK)
+	draw_circle(Vector2(-7,-88),19,team)
+	star(Vector2(-7,-88),16,MILK,5,.54)
+	draw_set_transform(Vector2.ZERO,0)
 

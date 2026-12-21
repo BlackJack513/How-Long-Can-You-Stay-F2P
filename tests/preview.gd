@@ -20,6 +20,8 @@ func run():
 	root.add_child(game)
 	game.set_process(false)
 	game.set_physics_process(false)
+	game.act("restart")
+	game.set_language(false)
 	game.data.tier = 0
 	game.data.points = 0
 	game.clock = 1.3
@@ -55,4 +57,52 @@ func run():
 	await snap("help")
 	game.change("stats")
 	await snap("stats")
+	game.set_language(true)
+	game.data.points = 584
+	game.data.tier = 5
+	game.career.prepare_gate()
+	game.change("home")
+	await snap("en_home")
+	game.act("queue")
+	game.elapsed=1.2
+	await snap("en_guard")
+	game.start_round()
+	game.elapsed=.9
+	await snap("en_guard_arena")
+	game.act("shop")
+	await snap("en_tank_shop")
+	game._typed(game.career.phrase())
+	game.act("queue")
+	game.start_round()
+	game.change("battle")
+	game.elapsed=1.1
+	await snap("tanks")
+	game.set_language(false)
+	game.career.opponent.name=game.career.name_for(game.career.opponent.id)
+	game.career.opponent.tier=0
+	game.start_round()
+	game.change("battle")
+	game.elapsed=1.1
+	game.attack_buffer=.15
+	for i in 36: game._physics_process(1./120)
+	await snap("cannon")
+	game.data.purchases=[[1,125,3],[2,234,6],[3,398,9],[4,591,10],[5,666,13],[6,886,16]]
+	game.data.first=125
+	game.data.first_losses=3
+	game.data.paid=3108
+	game.data.seconds=900
+	game.data.wins=23
+	game.data.losses=16
+	game.data.denied=6
+	game.score=[2,1]
+	game.finish_match()
+	for i in 3:
+		game.elapsed=i*4.+1.
+		await snap("recap"+str(i))
+	game.set_language(true)
+	await snap("en_bill")
+	game.change("help")
+	await snap("en_help")
+	game.change("stats")
+	await snap("en_stats")
 	quit()

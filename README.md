@@ -1,54 +1,60 @@
-# 你能坚持多久不充值？
+# How Long Can You Stay F2P? · 你能坚持多久不充值？
 
-Windows 单机物理擂台原型 v0.1.0。操纵一只拿着祖传木棍的猫，从青铜打到王者。充值只需输入中文，所有金额均为虚拟数字。没有联网对战、账号、真实支付或遥测。
+> “我充值之后，玩这个游戏最难的是憋笑。”
 
-## 试玩
+Godot 4.5.1 · Windows x64 · v0.2.0 · 简体中文 / English
 
-双击 `dist/StayF2P.exe`。推荐先零氪打完两场，在第二场结算时体验首充，然后再打一场。每场先拿两分为胜，角色中心出圈就掉一分。开打 14 秒后场地收缩。战斗、结算和匹配都在本机完成。
+一款讽刺付费碾压的单机物理擂台游戏。你的第一件武器是木棍。你的最后一件武器是坦克。所有对手由本地 AI 扮演，所有充值都是游戏内的文字梗，无联网、支付或遥测。
 
-| 操作 | 键鼠 |
-| --- | --- |
-| 移动 | WASD 或方向键 |
-| 自动朝敌人挥击 | J 或鼠标左键。点按立即挥击，按住则在进入射程时连打 |
-| 短暂无敌的冲刺 | 空格或鼠标右键，默认向敌人冲，按住方向可改向 |
-| 菜单 | 鼠标点击，也可方向键选择、回车确认 |
-| 暂停、返回、退出 | Esc |
-| 全屏或窗口 | F11 |
+## 开始挑战
 
-首次充值在输入框内输入「开发者太帅了」，无需引号。输入完整后立即装备，允许粘贴。误入可按 Esc 返回。升级不会扣钱。当前存档保留购买的最高档装备，在「我的战绩」里确认重开挑战可清空段位、战绩和充值。
+Windows 本地构建后运行 `dist/StayF2P.exe`。在大厅左下角或玩法设置中切换语言。使用中文输入法时，请在对战前切回英文键盘模式。
 
-## 当前规则
+| 操作 / Action | 键鼠 / Keyboard and mouse |
+|---|---|
+| 移动 / Move | WASD 或方向键 / arrows |
+| 挥击或开炮 / Attack | J 或鼠标左键 / left click。按住自动出手 / hold to attack in range |
+| 闪避 / Dash | 空格或右键 / Space or right click |
+| 选择 / Select | 鼠标或方向键与回车 / mouse or arrows and Enter |
+| 暂停、返回 / Pause or back | Esc |
+| 全屏 / Fullscreen | F11 |
 
-- 首场零氪对木棍，第二场仍为零氪时对火箭重锤。每次升级后第一场对零氪，第二场对低一档。常规匹配有 46% 概率遇到高一档的对手，上限为 VIP 5。对手有昵称、四种移动偏好、按段位变化的反应间隔和赛后吐槽。AI 不修改比分。
-- 青铜、白银、黄金、铂金、钻石、王者，每 100 分一段。胜场 +28，三连胜起 +35，输或认输 −12，最低 0，最高 500。记录最近八场、零氪最高分和首充前坚持的时长。
-- 存档位置为 `%APPDATA%\StayF2P\rank_v1.json`，自动保留上一次存档备份。零氪计时包括大厅和输入时间，暂停和窗口失焦期间停止。启动一个新挑战前如需保留旧记录，请先自行备份。
-- 火箭重锤射程比木棍远，且击飞力度更大。雷霆巨拳起蓄力时可顶住低档攻击。财力风暴起覆盖 360 度。金库爆破和董事长之怒分别有一次和两次场外救援。高档仍会挥空，尝试横向闪避后趁冷却反打。
+每场三局两胜，先把对方打出擂台两次就赢。14 秒后开始缩圈。虚拟充值时输入屏幕上的句子，完整匹配即到账。中文首充口令为「开发者太帅了」。切换语言后口令也会切换。
 
-## 工程
+### 排位与晋级
 
-Godot 4.5.1 + GDScript。用 Godot 导入根目录 `project.godot`，按 F5 运行。推荐 Godot 标准版并安装对应 Windows 导出模板。当前测试使用已有的 4.5.1 .NET 编辑器和配套模板，游戏没有 C# 项目。编辑器及 SDK 不在源码内。
+- 青铜、白银、黄金、铂金、钻石、王者、最强王者。每 100 分晋级一次，600 分登顶。普通场胜 +28、三连胜起 +35、负 −12，不会掉出当前大段位。
+- 下一胜可能跨段时锁定晋级赛。晋级赛优先于充值优惠匹配。对手档位取「当前档位加一」和「目标段位序号」的较大值，最高 VIP 6。若你已经是 VIP 6，守门人也是坦克。
+- 晋级失败计入败场、清空连胜，保留积分和同一个守门人。低于对手档位时，对方享受无限救援。补齐档位后解除这项特权，仍需打赢才能晋级。已经锁定的守门人不会因你充值而再次升级。此版本有意取消了零氪通关路线。
+- 普通匹配在升级后的前两场分别安排零氪和低一档对手。常规对局存在匹配更高一档的可能。满级坦克在普通场只匹配低档玩家。
+- 虚拟价格依次为 ¥6、¥30、¥98、¥328、¥648 和 ¥1,998。VIP 6「绝对公平号」的炮弹无视闪避、霸体和救援，一炮拿下一回合。坦克对轰时先发制人，按住 J 可在开场时开炮。
+
+### 登顶回顾与存档
+
+首次登顶后自动播放回顾。最后一页会列出各次虚拟充值发生时的游戏时长和累计败场。可在「我的战绩」重播。继续排位不会重写首登记录。尚未看完就退出时，下次启动会重新播放。
+
+本地存档位于 `%APPDATA%\StayF2P\rank_v1.json`，另有一次备份。计时包括大厅和输入时间，暂停或窗口失焦时停止。旧版 500 分存档继续从王者起步。旧档没有逐笔充值记录，保留已知的首充时间，其余未知数据用破折号或文字注明。晋级失败次数从新版开始统计。重开挑战会清空本轮进度和回顾，保留语言与声音设置。
+
+## English
+
+A single-player physics brawler about paying to win. Start with a stick. End up driving a tank. All opponents are local bots. No accounts, network play or real payments. Choose **English** in the lower-left corner of the lobby or in the help screen.
+
+Win two rounds by knocking your rival out of the ring. The ring shrinks after 14 seconds. Aim is automatic. Enter the displayed phrase in Mock Top-Up to unlock each tier. The English first top-up phrase is “The dev is so handsome”.
+
+Each 100-point boundary triggers a promotion match. If your VIP is too low, the rival gets infinite saves. Match their VIP and win to advance. Losing a qualifier keeps the same opponent and points. Reach High King at 600 for your personal recap. Replay it from Records. VIP 6 gets the Fair Play Mk. VI tank. Its shells bypass dodges, armor and rescues. Fire first!
+
+## 构建与验证 / Build and test
+
+用 Godot 4.5.1 导入根目录的 `project.godot`，按 F5 运行。Windows 导出需要安装对应导出模板。使用 PowerShell 构建时，将 GODOT 指向 Godot 控制台程序。构建产物、测试存档、SDK 和编辑器缓存均排除在 Git 之外。
 
 ```powershell
-# GODOT 指向本机 Godot 4.5.1 控制台可执行文件
-./build.ps1 -Test -Balance -Export
+$env:GODOT = 'C:\Godot\Godot_v4.5.1-stable_win64_console.exe'
+./build.ps1 -Test -Export
 ```
 
-- `game/duel.gd` 处理固定 120 Hz 的平面运动、质量、碰撞、蓄力、判定、救援及对手决策。画面只对纵轴做透视压缩。
-- `game/career.gd` 处理匹配、排位、虚拟充值及存档，`game/main.gd` 处理流程与输入。后续 Steam 账号、成就、云存档等可从结算与保存入口对接。
-- `game/painter.gd`、`arena.gd`、`screens.gd` 绘制角色、武器、擂台和各界面。`game/sound.gd` 生成音效。[美术素材和生成提示词](docs/art-prompts.md)。
-- `tests/smoke.gd` 在隔离的测试存档下验证输入、对战、购买、匹配、段位和存档。测试通过中文键事件模拟输入，没有覆盖各款输入法的候选框。可用 `tests/preview.gd` 生成画面检查图，须将 APPDATA 设在项目 .work 子目录内，并使用有图形输出的 Godot。
-- `dist/StayF2P.exe` 是 Windows x64 单文件程序，`dist/Godot-LICENSES.txt` 是引擎及第三方声明。尚未接入 Steamworks、成就或云存档，也没有手柄、英文界面和独立捆绑的中文字体。现阶段只在带中文字体的 Windows 电脑上验证过。
-
-## 对战实测
-
-`tests/balance.gd` 固定种子，两边同等反应水平，轮换四种行为组合。每行 160 个独立回合，统计左侧获胜次数和模拟战斗时长，排除匹配、倒计时、命中停顿和结算。该数据用于比较装备差距，无法推算真人胜率。
-
-| 左侧 | 右侧 | 左胜 | 平均时长 |
-| --- | --- | ---: | ---: |
-| 木棍 | 木棍 | 79 | 5.02 秒 |
-| 火箭重锤 | 木棍 | 143 | 3.26 秒 |
-| 雷霆巨拳 | 火箭重锤 | 155 | 2.41 秒 |
-| 财力风暴 | 雷霆巨拳 | 151 | 1.75 秒 |
-| 金库爆破 | 财力风暴 | 160 | 1.36 秒 |
-| 董事长之怒 | 金库爆破 | 160 | 3.39 秒 |
-| 董事长之怒 | 木棍 | 160 | 0.90 秒 |
+- `-Test` 在隔离存档中测试输入、装备、晋级锁定、双语口令、旧档迁移、坦克对决、登顶与回顾。
+- `-Balance` 可选，运行基础装备的对战模拟。统计对象为算法对手，无晋级保护。
+- `tests/preview.gd` 可生成中英文界面样图。运行前将 APPDATA 设到项目的 .work 子目录，使用图形模式启动。
+- `game/duel.gd` 负责 120 Hz 物理、武器、AI 与炮弹。`game/career.gd` 负责匹配、充值、段位及存档。`game/main.gd` 管理输入与流程。
+- `game/painter.gd`、`arena.gd` 和 `screens.gd` 绘制角色、坦克、擂台和双语界面。音效由 `game/sound.gd` 合成。[封面与场馆的制作记录](docs/art-prompts.md)。
+- `dist/StayF2P.exe` 和 `dist/Godot-LICENSES.txt` 是本地发布文件。项目目前依赖系统字体，未接入 Steamworks、云存档或手柄。

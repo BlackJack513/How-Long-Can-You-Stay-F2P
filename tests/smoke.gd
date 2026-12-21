@@ -22,6 +22,7 @@ func run():
 	g.set_process(false)
 	g.set_physics_process(false)
 	g.act("restart")
+	g.set_language(false)
 	g.act("queue")
 	verify(g.career.opponent.tier==0,"first opponent")
 	g._process(1.8)
@@ -84,10 +85,8 @@ func run():
 	c.load_game()
 	verify(c.data.tier==5 and c.data.paid==1110 and c.data.first==37,"save/load")
 	verify(c.data.history.size()==6,"history")
-	for i in 24:
-		c.queue_match()
-		c.settle(true,"2 - 0")
-	verify(c.data.points==500 and c.rank_name(c.data.points)=="王者" and c.data.history.size()==8,"rank cap")
+	verify(c.data.first_losses==1 and c.data.purchases.size()==5,"milestones")
+	check_ladder()
 	var d := Duel.new(5,0,23)
 	var idle := [Vector2.ZERO,false,false]
 	for n in 3:
@@ -113,6 +112,77 @@ func run():
 	release_j.pressed = false
 	Input.parse_input_event(release_j)
 	verify(g.screen=="result" and g.data.history.size()==1,"held attack match")
+	check_final()
 	g.act("restart")
 	print("Smoke: ", "FAILED" if failed else "PASS")
 	quit(1 if failed else 0)
+
+func check_ladder():
+	var c := Career.new()
+	for rank_index in range(1,7):
+		for i in 5:
+			c.queue_match()
+			if c.opponent.promo: break
+			c.settle(true,"2 - 0")
+		verify(c.opponent.promo and c.opponent.protected and c.opponent.tier==rank_index,"promotion before crossing")
+		var keeper: int = c.opponent.id
+		var pts: int = c.data.points
+		c.settle(false,"0 - 2")
+		c.queue_match()
+		verify(c.opponent.id==keeper and c.opponent.protected and c.data.points==pts,"retry locks guard")
+		c.data.seconds+=13
+		c.data.en=rank_index%2==0
+		verify(c.upgrade(c.phrase()),"bilingual upgrade")
+		c.queue_match()
+		verify(c.opponent.promo and not c.opponent.protected and c.opponent.id==keeper,"guard trumps bonus")
+		c.settle(true,"2 - 1")
+		verify(c.data.points==100*rank_index and c.data.bonus==2,"promotion award")
+	verify(c.data.finish.first_losses==1 and c.data.finish.denied==6 and c.data.finish.paid==3108,"recap facts")
+	verify(c.data.points==600 and c.rank_name(600)=="High King" and c.data.history.size()==8,"rank cap")
+	c.queue_match()
+	c.settle(false,"0 - 2")
+	verify(c.data.points==600 and c.data.finish.losses==6,"immutable first finish")
+	var duel := Duel.new(0,1,42)
+	duel.b.protected_rank=true
+	var idle := [Vector2.ZERO,false,false]
+	for n in 10:
+		duel.b.p.x=500
+		duel.step(1./120,idle,idle)
+		verify(duel.winner==-1,"infinite saves")
+	var shot := Duel.new(6,5,52)
+	shot.b.guard=3
+	for n in 85: shot.step(1./120,[Vector2.ZERO,true,false],idle)
+	verify(shot.exploded and shot.winner==0 and shot.a.hits==1 and shot.b.rescues==0,"one shot")
+
+func check_final():
+	# Reproduce a 0.1 save without per-purchase history.
+	var old := FileAccess.open(Career.PATH, FileAccess.WRITE)
+	old.store_string(JSON.stringify({"tier":4,"points":500,"first":71,"losses":11,"paid":462}))
+	old.close()
+	g.career=Career.new()
+	g.data=g.career.data
+	g.career.load_game()
+	verify(g.data.points==500 and g.data.tier==4 and g.data.first_losses==-1,"legacy save")
+	g.act("language")
+	g.data.points=584
+	g.act("queue")
+	verify(g.career.opponent.tier==6,"VIP4 cannot skip tank")
+	for t in [5,6]:
+		g.act("shop")
+		g._typed(Duel.EN_PRAISE[t])
+		g.act("queue")
+		verify(g.career.opponent.protected==(t<6),"guard after upgrade")
+	g._process(2.)
+	for tick in 1400:
+		g.attack_buffer=.15
+		g._physics_process(1./120)
+		g._process(1./120)
+		if g.screen=="recap": break
+	verify(g.screen=="recap" and g.score[0]==2,"tank mirror win and automatic recap")
+	var saved := Career.new()
+	saved.load_game()
+	verify(saved.data.en and saved.data.pending and saved.data.finish.first==71 and saved.data.finish.first_losses==-1,"legacy recap")
+	g.act("close_recap")
+	g.act("replay")
+	verify(g.screen=="recap" and not g.data.pending,"replay")
+	g.set_language(false)

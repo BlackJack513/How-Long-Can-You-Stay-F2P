@@ -6,6 +6,7 @@ var save_timer := 0.
 
 func _ready():
 	setup_fonts()
+	data.en = OS.get_locale_language()=="en"
 	career.load_game()
 	audio.enabled = data.sound
 	add_child(audio)
@@ -15,13 +16,26 @@ func _ready():
 	entry.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	entry.add_theme_font_override("font",heavy)
 	entry.add_theme_font_size_override("font_size",24)
-	entry.placeholder_text = "在这里输入上方文字"
+	set_language(data.en)
 	entry.context_menu_enabled = true
 	entry.visible = false
 	entry.text_changed.connect(_typed)
 	get_window().min_size = Vector2i(800,450)
 	get_window().focus_exited.connect(_focus_out)
 	get_tree().auto_accept_quit = false
+	if data.pending and not data.finish.is_empty(): change("recap")
+
+func set_language(en: bool):
+	data.en = en
+	english = en
+	get_window().title = loc("你能坚持多久不充值？","How Long Can You Stay F2P?")
+	entry.placeholder_text = loc("在这里输入上方文字","Type the line above")
+	entry.add_theme_font_size_override("font_size",21 if en else 24)
+
+func end_recap():
+	data.pending = false
+	persist()
+	change("home")
 
 func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
@@ -44,7 +58,7 @@ func change(next: String):
 	focus = 0
 	attack_buffer = 0
 	dash_buffer = 0
-	entry.visible = screen == "shop" and data.tier<5
+	entry.visible = screen == "shop" and data.tier<Duel.TANK
 	if entry.visible:
 		entry.clear()
 		entry.grab_focus()
@@ -70,13 +84,20 @@ func pause_game():
 func act(id: String):
 	audio.play("select")
 	match id:
+		"language":
+			set_language(not english)
+			persist()
+		"replay": change("recap")
+		"skip": elapsed = 8.1
+		"close_recap": end_recap()
 		"queue":
 			career.queue_match()
+			if career.opponent.promo: persist()
 			score = [0,0]
 			change("queue")
 		"shop":
 			back_to = screen
-			if data.tier < 5: data.visits += 1
+			if data.tier < Duel.TANK: data.visits += 1
 			change("shop")
 		"back": change(back_to)
 		"home": change("home")
@@ -90,6 +111,7 @@ func act(id: String):
 			career = Career.new()
 			data = career.data
 			data.sound = sound_enabled
+			data.en = english
 			persist()
 			change("home")
 		"sound":
@@ -126,6 +148,7 @@ func _input(ev):
 			match screen:
 				"ready","battle","pause": pause_game()
 				"shop": change(back_to)
+				"recap": end_recap()
 				"home": change("exit")
 				"reset": change("stats")
 				"round": pass
@@ -149,6 +172,7 @@ func start_round():
 	duel = Duel.new(data.tier,career.opponent.tier,randi())
 	duel.b.style = career.opponent.style
 	duel.b.skill = career.opponent.skill
+	duel.b.protected_rank = career.opponent.protected
 	effects.clear()
 	freeze = 0
 	shake = 0
@@ -161,7 +185,7 @@ func finish_match():
 	quote = career.reaction(won,score)
 	persist()
 	audio.play("win" if won else "lose")
-	change("result")
+	change("recap" if data.pending else "result")
 
 func _physics_process(dt):
 	if screen != "battle" or freeze>0: return
@@ -182,6 +206,14 @@ func _physics_process(dt):
 		var c = event[1]
 		var at := floor_point(c.p)
 		match event[0]:
+			"cannon":
+				audio.play("cannon")
+				shake = 10
+			"blast":
+				audio.play("blast")
+				shake = 26
+				burst(at-Vector2(0,64),GOLD,60)
+				floating(at,loc("绝对公平！","FAIR PLAY!"),GOLD)
 			"hit","armor":
 				var big: bool = event[2]>1150
 				freeze = .102 if big else .058
@@ -191,11 +223,11 @@ func _physics_process(dt):
 				if big:
 					for i in 8:
 						effects.append({"p":at-Vector2(0,46),"v":Vector2(randf_range(-425,425),randf_range(-570,-155)),"life":randf_range(.43,.79),"color":GOLD,"text":"coin"})
-				floating(at, "霸体！" if event[0]=="armor" else ("轰！！" if big else "啪！"),GOLD if big else MILK)
+				floating(at, loc("霸体！","ARMOR!") if event[0]=="armor" else (loc("轰！！","BOOM!") if big else loc("啪！","POW!")),GOLD if big else MILK)
 			"rescue":
 				audio.play("rescue")
 				burst(at,GOLD,32)
-				floating(at,"VIP 救援！",GOLD)
+				floating(at,loc("无限救援！","VIP FOREVER!") if c.protected_rank else loc("VIP 救援！","VIP SAVE!"),GOLD)
 			"dash":
 				audio.play("dash")
 				burst(at,BLUE if c==duel.a else RED,9)
@@ -208,7 +240,9 @@ func _physics_process(dt):
 
 func _process(dt):
 	clock += dt
+	var before := elapsed
 	elapsed += dt
+	if screen=="recap" and elapsed<9 and int(before/4)!=int(elapsed/4): audio.play("cash")
 	if screen != "pause" and get_window().has_focus():
 		data.seconds += dt
 		save_timer += dt
