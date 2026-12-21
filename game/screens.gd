@@ -124,7 +124,7 @@ func menu():
 	button("help",loc("玩法与设置","How to play"),269,568,192,51,PANEL,20)
 	button("language",loc("English","简体中文"),63,643,132,39,PANEL,16)
 	fit(loc("单机匹配   /   实际支付 ¥ 0","Offline AI   /   No real payment"),215,669,16,261,GREY,false)
-	label(loc("Esc  退出","Esc  Quit")+"     v0.2.0",1178,694,15,MILK,true,4)
+	label(loc("Esc  退出","Esc  Quit")+"     v0.2.1",1178,694,15,MILK,true,4)
 
 func versus():
 	var foe := career.opponent
@@ -144,8 +144,7 @@ func versus():
 		label(tier(t)+"    "+gear_name(t),x,554,23,MILK,true,6)
 	label("VS",640,383,106,GOLD,true,12)
 	var notice := loc("把对手打出圈，先拿两分！","Two knockouts win the match!")
-	if foe.protected: notice = loc("对手享有无限救援。升到 VIP %d 即可取消。","Infinite saves for your rival. Reach VIP %d to cancel.")%foe.tier
-	elif foe.promo: notice = loc("保护已解除。现在请凭技术晋级。","Protection waived. Now win on skill.")
+	if foe.promo: notice = loc("击败守门人即可晋级，落败不扣分。","Beat the guard to advance. No points lost on defeat.")
 	label(notice,640,647,23,MILK,true,6)
 
 func store_screen():
@@ -190,7 +189,6 @@ func results():
 	var s := loc("系统判定双方实力相当，比赛绝对公平。","Our system confirms a perfectly fair match.") if won else loc("温馨提示，您还有很大的付费空间。","You still have plenty of room to spend.")
 	if data.tier<foe.tier and won: s=loc("未检测到作弊行为，已向 VIP 发放安慰金。","No cheats found. VIP compensation sent.")
 	if data.gate>0: s=loc("下一场晋级赛   /   守门人 VIP %d","Next up: VIP %d promotion guard")%data.gate
-	if foe.protected: s=loc("对手无限救援中。升至 VIP %d 取消保护，再赢一场晋级。","Reach VIP %d to cancel infinite saves. Then win the rematch.")%foe.tier
 	fit(s,640,499,20,700,GREY)
 	button("queue",loc("挑战晋级赛","Qualify") if data.gate else loc("再来一把","Play again"),318,551,222,59,GOLD,25)
 	button("shop",loc("虚拟充值","Mock Top-Up"),560,551,192,59,RED)
@@ -227,7 +225,7 @@ func help_screen():
 		["Attack","J or left click. Hold to attack in range."],
 		["Dash","Space or right click. Tank shells cannot be dodged."],
 		["Rank","Win +28, streak +35, loss -12. Reach High King at 600."],
-		["Guards","Match their VIP to stop infinite saves. Beat them to rank up."],
+		["Guards","Each rank has a fixed VIP rival. Beat them to advance."],
 		["Offline","AI rivals. Esc pauses. F11 toggles fullscreen. Autosave."]
 	] if english else [
 		["胜负","先把对手打出圈两次就赢。14 秒后擂台会缩小。"],
@@ -235,7 +233,7 @@ func help_screen():
 		["攻击","J 或鼠标左键。单击立刻出手，长按进入射程就打。"],
 		["闪避","空格或鼠标右键。短暂无敌，坦克炮弹除外。"],
 		["排位","胜 +28，三连胜起 +35，负 −12。600 分登顶最强王者。"],
-		["晋级","达到守门人的 VIP 档位可解除无限救援。打赢才能晋级。"],
+		["晋级","守门人档位由目标段位决定。打赢晋级，失败不扣分。"],
 		["单机","全员 AI 对手。Esc 暂停，F11 切换全屏。自动保存。"]]
 	for i in rows.size():
 		label(rows[i][0],290,205+i*52,21,GOLD)
@@ -265,6 +263,9 @@ func recap():
 		if first:
 			fit(loc("%d 胜   %d 负     /     耗时 %s","%d wins   %d losses   /   %s to the top")%[f.wins,f.losses,duration(int(f.seconds))],640,468,34,804,GOLD)
 			label(loc("晋级赛被拦下 %d 次。系统坚称匹配非常公平。","Denied promotion %d times. Absolutely fair, says the system.")%f.denied,640,528,22,MILK,true)
+		elif f.first<0:
+			label(loc("全程零氪登顶！","F2P all the way!"),640,468,35,GOLD,true)
+			label(loc("商业化策划已被开除。","The monetization team has been fired."),640,528,22,MILK,true)
 		else:
 			label(loc("零氪坚持了  %s","You stayed F2P for  %s")%duration(int(f.first)),640,468,35,GOLD,true)
 			var line2 := loc("首充前输了 %d 场，终于夸了开发者。","After %d losses, you finally praised the dev.")%f.first_losses

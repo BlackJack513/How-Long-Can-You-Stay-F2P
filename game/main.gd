@@ -172,7 +172,6 @@ func start_round():
 	duel = Duel.new(data.tier,career.opponent.tier,randi())
 	duel.b.style = career.opponent.style
 	duel.b.skill = career.opponent.skill
-	duel.b.protected_rank = career.opponent.protected
 	effects.clear()
 	freeze = 0
 	shake = 0
@@ -227,7 +226,7 @@ func _physics_process(dt):
 			"rescue":
 				audio.play("rescue")
 				burst(at,GOLD,32)
-				floating(at,loc("无限救援！","VIP FOREVER!") if c.protected_rank else loc("VIP 救援！","VIP SAVE!"),GOLD)
+				floating(at,loc("VIP 救援！","VIP SAVE!"),GOLD)
 			"dash":
 				audio.play("dash")
 				burst(at,BLUE if c==duel.a else RED,9)

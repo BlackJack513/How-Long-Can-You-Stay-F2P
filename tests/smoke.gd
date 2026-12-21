@@ -87,6 +87,7 @@ func run():
 	verify(c.data.history.size()==6,"history")
 	verify(c.data.first_losses==1 and c.data.purchases.size()==5,"milestones")
 	check_ladder()
+	check_early_upgrades()
 	var d := Duel.new(5,0,23)
 	var idle := [Vector2.ZERO,false,false]
 	for n in 3:
@@ -124,17 +125,17 @@ func check_ladder():
 			c.queue_match()
 			if c.opponent.promo: break
 			c.settle(true,"2 - 0")
-		verify(c.opponent.promo and c.opponent.protected and c.opponent.tier==rank_index,"promotion before crossing")
+		verify(c.opponent.promo and c.opponent.tier==rank_index,"promotion before crossing")
 		var keeper: int = c.opponent.id
 		var pts: int = c.data.points
 		c.settle(false,"0 - 2")
 		c.queue_match()
-		verify(c.opponent.id==keeper and c.opponent.protected and c.data.points==pts,"retry locks guard")
+		verify(c.opponent.id==keeper and c.opponent.tier==rank_index and c.data.points==pts,"retry locks guard")
 		c.data.seconds+=13
 		c.data.en=rank_index%2==0
 		verify(c.upgrade(c.phrase()),"bilingual upgrade")
 		c.queue_match()
-		verify(c.opponent.promo and not c.opponent.protected and c.opponent.id==keeper,"guard trumps bonus")
+		verify(c.opponent.promo and c.opponent.tier==rank_index and c.opponent.id==keeper,"guard trumps bonus")
 		c.settle(true,"2 - 1")
 		verify(c.data.points==100*rank_index and c.data.bonus==2,"promotion award")
 	verify(c.data.finish.first_losses==1 and c.data.finish.denied==6 and c.data.finish.paid==3108,"recap facts")
@@ -142,17 +143,33 @@ func check_ladder():
 	c.queue_match()
 	c.settle(false,"0 - 2")
 	verify(c.data.points==600 and c.data.finish.losses==6,"immutable first finish")
-	var duel := Duel.new(0,1,42)
-	duel.b.protected_rank=true
-	var idle := [Vector2.ZERO,false,false]
-	for n in 10:
-		duel.b.p.x=500
-		duel.step(1./120,idle,idle)
-		verify(duel.winner==-1,"infinite saves")
 	var shot := Duel.new(6,5,52)
 	shot.b.guard=3
-	for n in 85: shot.step(1./120,[Vector2.ZERO,true,false],idle)
+	for n in 85: shot.step(1./120,[Vector2.ZERO,true,false],[Vector2.ZERO,false,false])
 	verify(shot.exploded and shot.winner==0 and shot.a.hits==1 and shot.b.rescues==0,"one shot")
+
+func check_early_upgrades():
+	var idle := [Vector2.ZERO,false,false]
+	for tier in range(Duel.TANK+1):
+		g.act("restart")
+		for i in tier:
+			g.career.upgrade(g.career.phrase())
+		for target in range(1,7):
+			for i in 5:
+				g.career.queue_match()
+				if g.career.opponent.promo: break
+				g.career.settle(true,"2 - 0")
+			verify(g.career.opponent.promo and g.career.opponent.tier==target,"VIP %d, target %d"%[tier,target])
+			g.start_round()
+			var saves: int = [0,0,0,1,2,2][target-1]
+			verify(g.duel.b.rescues==saves,"only gear grants saves")
+			for n in range(saves+1):
+				g.duel.b.p.x=500
+				g.duel.step(1./120,idle,idle)
+				verify(g.duel.winner==(-1 if n<saves else 0),"guard can be knocked out")
+			g.career.settle(true,"2 - 0")
+			verify(g.data.points==target*100,"promotion regardless of VIP")
+	print("Promotion matrix: 7 player tiers x 6 ranks")
 
 func check_final():
 	# Reproduce a 0.1 save without per-purchase history.
@@ -171,7 +188,7 @@ func check_final():
 		g.act("shop")
 		g._typed(Duel.EN_PRAISE[t])
 		g.act("queue")
-		verify(g.career.opponent.protected==(t<6),"guard after upgrade")
+		verify(g.career.opponent.tier==6 and g.career.opponent.promo,"guard after upgrade")
 	g._process(2.)
 	for tick in 1400:
 		g.attack_buffer=.15

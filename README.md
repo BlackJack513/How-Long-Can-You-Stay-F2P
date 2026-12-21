@@ -2,7 +2,7 @@
 
 > “我充值之后，玩这个游戏最难的是憋笑。”
 
-Godot 4.5.1 · Windows x64 · v0.2.0 · 简体中文 / English
+Godot 4.5.1 · Windows x64 · v0.2.1 · 简体中文 / English
 
 一款讽刺付费碾压的单机物理擂台游戏。你的第一件武器是木棍。你的最后一件武器是坦克。所有对手由本地 AI 扮演，所有充值都是游戏内的文字梗，无联网、支付或遥测。
 
@@ -24,8 +24,8 @@ Windows 本地构建后运行 `dist/StayF2P.exe`。在大厅左下角或玩法�
 ### 排位与晋级
 
 - 青铜、白银、黄金、铂金、钻石、王者、最强王者。每 100 分晋级一次，600 分登顶。普通场胜 +28、三连胜起 +35、负 −12，不会掉出当前大段位。
-- 下一胜可能跨段时锁定晋级赛。晋级赛优先于充值优惠匹配。对手档位取「当前档位加一」和「目标段位序号」的较大值，最高 VIP 6。若你已经是 VIP 6，守门人也是坦克。
-- 晋级失败计入败场、清空连胜，保留积分和同一个守门人。低于对手档位时，对方享受无限救援。补齐档位后解除这项特权，仍需打赢才能晋级。已经锁定的守门人不会因你充值而再次升级。此版本有意取消了零氪通关路线。
+- 下一胜可能跨段时锁定晋级赛。晋级赛优先于充值优惠匹配。冲击白银、黄金、铂金、钻石、王者和最强王者的对手固定为 VIP 1 至 VIP 6，提前充值不影响守门人档位。
+- 晋级失败计入败场、清空连胜，保留积分和同一个守门人。双方使用相同的装备救援规则，每回合 VIP 4 可救援一次，VIP 5 和 VIP 6 各两次。击败守门人即可晋级。
 - 普通匹配在升级后的前两场分别安排零氪和低一档对手。常规对局存在匹配更高一档的可能。满级坦克在普通场只匹配低档玩家。
 - 虚拟价格依次为 ¥6、¥30、¥98、¥328、¥648 和 ¥1,998。VIP 6「绝对公平号」的炮弹无视闪避、霸体和救援，一炮拿下一回合。坦克对轰时先发制人，按住 J 可在开场时开炮。
 
@@ -41,7 +41,7 @@ A single-player physics brawler about paying to win. Start with a stick. End up 
 
 Win two rounds by knocking your rival out of the ring. The ring shrinks after 14 seconds. Aim is automatic. Enter the displayed phrase in Mock Top-Up to unlock each tier. The English first top-up phrase is “The dev is so handsome”.
 
-Each 100-point boundary triggers a promotion match. If your VIP is too low, the rival gets infinite saves. Match their VIP and win to advance. Losing a qualifier keeps the same opponent and points. Reach High King at 600 for your personal recap. Replay it from Records. VIP 6 gets the Fair Play Mk. VI tank. Its shells bypass dodges, armor and rescues. Fire first!
+Each 100-point boundary triggers a promotion match. Guards range from VIP 1 for Silver to VIP 6 for High King, regardless of your upgrades. Both sides get the same rescue limits for their gear. Win to advance. Losing a qualifier keeps the same opponent and points. Reach High King at 600 for your personal recap. Replay it from Records. VIP 6 gets the Fair Play Mk. VI tank. Its shells bypass dodges, armor and rescues. Fire first!
 
 ## 构建与验证 / Build and test
 

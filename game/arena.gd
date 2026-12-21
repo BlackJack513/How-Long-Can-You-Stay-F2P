@@ -55,7 +55,6 @@ func header(c: Duel.Cat, col: Color, x: float, side: int, who: String, points: i
 	label(loc("零氪","F2P") if c.tier==0 else "VIP%d"%c.tier,x+53,64,22,INK,true)
 	label(who,x+107,54,23,MILK)
 	var perk := loc("  救援 ×%d","  Saves x%d")%c.rescues if c.tier>=4 else ""
-	if c.protected_rank: perk=loc("  无限救援","  Infinite saves")
 	fit(gear_name(c.tier)+perk,x+107,79,16,250,col,false)
 	for i in 2:
 		var p := Vector2(640+side*(114+i*48),55)
@@ -99,7 +98,6 @@ func paint_match(d: Duel, state: String, t: float, scores: Array, opponent: Stri
 	label(loc("Esc   暂停","Esc   Pause"),969,688,19,MILK,true)
 	if state=="ready":
 		var tip := loc("把对手打出圈！","Knock them out!")
-		if d.b.protected_rank: tip=loc("对手享有无限救援","Rival has infinite saves")
 		if d.a.tier==Duel.TANK: tip=loc("按住 J 开炮！","Hold J to fire!")
 		fit(tip,640,183,38,475,GOLD,true,9)
 	elif state=="battle" and t<.46:

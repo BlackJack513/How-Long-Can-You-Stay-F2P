@@ -77,11 +77,11 @@ func next_rank() -> int:
 func win_points() -> int:
 	return 35 if data.streak>=2 else 28
 
-# Lock the opponent before opening the shop. A retry cannot raise the price or reroll.
+# Rank sets the keeper's equipment. Purchases and retries never raise it.
 func prepare_gate():
 	if data.points>=CAP or data.gate>0: return
 	if data.points + win_points() >= next_rank():
-		data.gate = mini(Duel.TANK, maxi(data.tier+1,next_rank()/100))
+		data.gate = next_rank()/100
 		data.keeper = rng.randi_range(0,NAMES.size()-1)
 
 func queue_match():
@@ -109,14 +109,12 @@ func queue_match():
 	elif roll > 0.76:
 		level = maxi(0,t-1)
 	opponent = {"id":id, "name":name_for(id), "tier":level, "style":id%4,
-		"promo":gate, "protected":gate and t<level,
+		"promo":gate,
 		"skill":0.99 if gate else clampf(0.18+data.points*0.0012 + rng.randf_range(-0.12,0.12),0.06,0.94)}
 
 func reaction(won: bool, score: Array) -> String:
 	if won and data.tier==Duel.TANK:
 		return "Who let a tank into a cat fight?!" if data.en else "猫咪擂台赛怎么还有装甲部队？！"
-	if opponent.protected:
-		return "The shop is right over there." if data.en else "商城在那边，你懂的。"
 	if data.en:
 		if won and data.tier>opponent.tier:
 			return ["Where did you get THAT?","BRB, typing something.","Try that with a stick!","Was that even legal?"][opponent.style]

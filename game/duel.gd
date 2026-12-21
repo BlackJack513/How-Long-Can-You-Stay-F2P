@@ -40,7 +40,6 @@ class Cat:
 	var style := 0
 	var side := 1
 	var skill := 0.5
-	var protected_rank := false
 
 	func _init(x: float, level: int):
 		tier = level
@@ -197,17 +196,15 @@ func step(dt: float, left: Array, right: Array):
 			events.append(["blast",victim])
 		return
 	for c in [a,b]:
-		if c.p.length() > radius and (c.protected_rank or (c.rescues > 0 and radius > 40)):
-			if not c.protected_rank: c.rescues -= 1
-			c.p = Vector2.ZERO if c.protected_rank else c.p*0.28
+		if c.p.length() > radius and c.rescues > 0 and radius > 40:
+			c.rescues -= 1
+			c.p *= 0.28
 			c.v = Vector2.ZERO
 			c.stun = 0
 			c.guard = 0.8
 			events.append(["rescue",c])
 	if maxf(a.p.length(),b.p.length()) > radius or radius == 0:
 		winner = 0 if a.p.length() < b.p.length() else 1
-		if b.protected_rank:
-			winner = 1
-		elif is_equal_approx(a.p.length(),b.p.length()):
+		if is_equal_approx(a.p.length(),b.p.length()):
 			winner = rng.randi_range(0,1)
 
