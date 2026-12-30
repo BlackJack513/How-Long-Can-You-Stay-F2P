@@ -33,7 +33,9 @@ jobs:
           sha512sum --check --ignore-missing SHA512-SUMS.txt
           unzip -q "$editor.zip"
           sudo install "$editor" /usr/local/bin/godot
-          unzip -qj "$templates" 'templates/web*.zip' -d "$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          dest="$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          mkdir -p "$dest"
+          unzip -qj "$templates" 'templates/web*.zip' -d "$dest"
 
       - name: Prepare Chinese fonts for the browser
         run: |
