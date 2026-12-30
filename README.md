@@ -2,11 +2,13 @@
 
 > “我充值之后，玩这个游戏最难的是憋笑。”
 
-Godot 4.5.1 · Windows x64 · v0.2.1 · 简体中文 / English
+Godot 4.5.1 · Web / Windows x64 · v0.2.1 · 简体中文 / English
 
 一款讽刺付费碾压的单机物理擂台游戏。你的第一件武器是木棍。你的最后一件武器是坦克。所有对手由本地 AI 扮演，所有充值都是游戏内的文字梗，无联网、支付或遥测。
 
 ## 开始挑战
+
+**[在线游玩 / Play in browser](https://blackjack513.github.io/How-Long-Can-You-Stay-F2P/)** · 推荐用支持 WebGL 2 的桌面浏览器和键鼠。网页版在大厅按 Esc 保存，进度保存在当前浏览器中，与 Windows 版独立。清除网站数据会删除网页存档。
 
 Windows 本地构建后运行 `dist/StayF2P.exe`。在大厅左下角或玩法设置中切换语言。使用中文输入法时，请在对战前切回英文键盘模式。
 
@@ -57,4 +59,5 @@ $env:GODOT = 'C:\Godot\Godot_v4.5.1-stable_win64_console.exe'
 - `tests/preview.gd` 可生成中英文界面样图。运行前将 APPDATA 设到项目的 .work 子目录，使用图形模式启动。
 - `game/duel.gd` 负责 120 Hz 物理、武器、AI 与炮弹。`game/career.gd` 负责匹配、充值、段位及存档。`game/main.gd` 管理输入与流程。
 - `game/painter.gd`、`arena.gd` 和 `screens.gd` 绘制角色、坦克、擂台和双语界面。音效由 `game/sound.gd` 合成。[封面与场馆的制作记录](docs/art-prompts.md)。
-- `dist/StayF2P.exe` 和 `dist/Godot-LICENSES.txt` 是本地发布文件。项目目前依赖系统字体，未接入 Steamworks、云存档或手柄。
+- `dist/StayF2P.exe` 和 `dist/Godot-LICENSES.txt` 是本地发布文件。Windows 版使用系统字体，未接入 Steamworks、云存档或手柄。
+- 推送到 `main` 会触发 [GitHub Pages 工作流](.github/workflows/pages.yml)。工作流从 Noto Sans CJK 提取游戏用字到 `art/web-fonts/`，运行测试，再用单线程 Web 预设导出并发布 `dist/web/`。本地导出 Web 版也需要先按工作流生成这两份字体。

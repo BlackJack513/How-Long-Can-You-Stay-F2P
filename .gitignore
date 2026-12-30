@@ -1,6 +1,7 @@
 .godot/
 .work/
 dist/
+art/web-fonts/
 *.tmp
 *.log
 export_credentials.cfg

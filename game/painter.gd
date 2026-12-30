@@ -11,8 +11,8 @@ const PANEL = Color("191c34")
 const ORIGIN = Vector2(640,386)
 const FLAT = Vector2(1,0.495)
 const ACCENTS = [Color("fda773"),Color("dfecff"),Color("ffcc22"),Color("33f2e7"),Color("cf96ff"),Color("ff6068")]
-var font := SystemFont.new()
-var heavy := SystemFont.new()
+var font: Font
+var heavy: Font
 var clock := 0.0
 var english := false
 
@@ -27,9 +27,17 @@ func fit(s: String, x: float, y: float, sz: int, width: float, col:=MILK, center
 	label(s,x,y,actual,col,centered,edge)
 
 func setup_fonts():
-	font.font_names = ["Microsoft YaHei","Noto Sans CJK SC","PingFang SC","SimHei"]
-	heavy.font_names = ["Microsoft YaHei","Noto Sans CJK SC","PingFang SC","SimHei"]
-	heavy.font_weight = 900
+	if OS.has_feature("web"):
+		font = load("res://art/web-fonts/Regular.otf")
+		heavy = load("res://art/web-fonts/Bold.otf")
+		return
+	var normal := SystemFont.new()
+	normal.font_names = ["Microsoft YaHei","Noto Sans CJK SC","PingFang SC","SimHei"]
+	var bold := SystemFont.new()
+	bold.font_names = normal.font_names
+	bold.font_weight = 900
+	font = normal
+	heavy = bold
 
 func label(s: String,x: float,y: float,size: int, col: Color=MILK, center:=false, edge:=0, bold:=true):
 	var f := heavy if bold else font

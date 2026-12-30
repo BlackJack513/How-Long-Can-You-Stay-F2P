@@ -124,7 +124,8 @@ func menu():
 	button("help",loc("玩法与设置","How to play"),269,568,192,51,PANEL,20)
 	button("language",loc("English","简体中文"),63,643,132,39,PANEL,16)
 	fit(loc("单机匹配   /   实际支付 ¥ 0","Offline AI   /   No real payment"),215,669,16,261,GREY,false)
-	label(loc("Esc  退出","Esc  Quit")+"     v0.2.1",1178,694,15,MILK,true,4)
+	var hint_esc := loc("Esc  保存","Esc  Save") if OS.has_feature("web") else loc("Esc  退出","Esc  Quit")
+	label(hint_esc+"     v0.2.1",1178,694,15,MILK,true,4)
 
 func versus():
 	var foe := career.opponent

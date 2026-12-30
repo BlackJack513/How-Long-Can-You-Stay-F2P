@@ -149,7 +149,9 @@ func _input(ev):
 				"ready","battle","pause": pause_game()
 				"shop": change(back_to)
 				"recap": end_recap()
-				"home": change("exit")
+				"home":
+					if OS.has_feature("web"): persist()
+					else: change("exit")
 				"reset": change("stats")
 				"round": pass
 				_: change("home")

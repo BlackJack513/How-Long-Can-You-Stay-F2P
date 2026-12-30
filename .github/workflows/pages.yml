@@ -1,0 +1,77 @@
+name: Publish game to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Godot and Web templates
+        working-directory: ${{ runner.temp }}
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/4.5.1-stable
+          editor=Godot_v4.5.1-stable_linux.x86_64
+          templates=Godot_v4.5.1-stable_export_templates.tpz
+          for file in "$editor.zip" "$templates" SHA512-SUMS.txt; do
+            curl -fsSLO --retry 3 "$base/$file"
+          done
+          sha512sum --check --ignore-missing SHA512-SUMS.txt
+          unzip -q "$editor.zip"
+          sudo install "$editor" /usr/local/bin/godot
+          unzip -qj "$templates" 'templates/web*.zip' -d "$HOME/.local/share/godot/export_templates/4.5.1.stable"
+
+      - name: Prepare Chinese fonts for the browser
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk python3-fonttools
+          mkdir -p art/web-fonts dist/web .work
+          touch dist/.gdignore .work/.gdignore
+          cat game/*.gd project.godot > .work/characters.txt
+          # Face 2 in each Noto CJK collection is Simplified Chinese.
+          for weight in Regular Bold; do
+            /usr/bin/python3 -m fontTools.subset "/usr/share/fonts/opentype/noto/NotoSansCJK-$weight.ttc" \
+              --font-number=2 --text-file=.work/characters.txt --unicodes=U+0020-007E \
+              --output-file="art/web-fonts/$weight.otf"
+          done
+          cp /usr/share/doc/fonts-noto-cjk/copyright dist/web/Noto-LICENSES.txt
+
+      - name: Import, test and export
+        run: |
+          godot --headless --import
+          XDG_DATA_HOME="$PWD/.work/test-profile" godot --headless --script res://tests/smoke.gd
+          godot --headless --export-release Web dist/web/index.html
+          godot --headless --script res://tests/notices.gd
+          mv dist/Godot-LICENSES.txt dist/web/
+          for file in dist/web/index.{html,js,wasm,pck}; do test -s "$file"; done
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
