@@ -56,7 +56,7 @@ jobs:
         run: |
           godot --headless --import
           XDG_DATA_HOME="$PWD/.work/test-profile" godot --headless --script res://tests/smoke.gd
-          godot --headless --export-release Web dist/web/index.html
+          godot --headless --verbose --export-release Web dist/web/index.html
           godot --headless --script res://tests/notices.gd
           mv dist/Godot-LICENSES.txt dist/web/
           for file in dist/web/index.{html,js,wasm,pck}; do test -s "$file"; done

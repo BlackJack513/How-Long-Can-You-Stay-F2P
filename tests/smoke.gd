@@ -17,6 +17,7 @@ func run():
 		push_error("Please run via build.ps1 -Test to isolate test saves.")
 		quit(2)
 		return
+	verify(Career.NAMES.size()==Career.NAMES_EN.size(),"opponent names exist in both languages")
 	g = load("res://game/main.tscn").instantiate()
 	root.add_child(g)
 	g.set_process(false)
